@@ -1,0 +1,17 @@
+{
+  "tamanos": [64, 256, 768],
+  "regimenes": ["normal", "estructurado", "adversarial"],
+  "tx_por_cuenta": 4,
+  "ventana_ticks": 1000,
+  "lote": 100,
+  "k_divisor": 16,
+  "theta_candidatos": [1, 2, 3],
+  "theta": 2,
+  "cs166_configuraciones": ["64:normal", "256:estructurado", "768:adversarial"],
+  "sketch_candidatos": ["32:64", "64:128", "128:256"],
+  "sketch_k": 128,
+  "sketch_bits": 256,
+  "sketch_max_ratio": 0.63,
+  "externa_theta_candidatos": [1, 2, 3],
+  "externa_theta": 1
+}
