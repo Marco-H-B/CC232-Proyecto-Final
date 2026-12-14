@@ -1,0 +1,28 @@
+# Contribuciones por rol — Grupo 2 (CC-232 G02)
+
+| Rol | Integrante | Código | Semanas que coordina | Código | Pruebas (`bash test.sh --case …`) |
+|---|---|---|---|---|---|
+| **A**: ledger, deduplicación y ventana | Marco Antonio Huamani Bonifacio | `20232741D` | 1, 2, 4, 8, 9 + CS166-A | `src/a_ledger/` (+ `src/comun/`) | `S01, S02, S04, S08, S09, CS166A` |
+| **B**: grafo, vecindarios y similitud | Steven Alexander Villanueva Navarro | `20244660D` | 3, 6, 11, 12 + CS166-B | `src/b_grafo/` | `S03, S06, S11, S12, CS166B` |
+| **C**: ranking, evaluación e integración | Enrique Alejandro Paul Flores | `20222166G` | 5, 7, 10, 13 + CS166-C | `src/c_ranking/` | `S05, S07, S10, S13, CS166C, BORDES` |
+
+## Atribución cruzada (contrato H1)
+- `src/a_ledger/AccountOrder.java` incluye `deactivateAccount` y `splice` (semana **S05**), cuyo diseño y lógica corresponden al **Rol C** (Enrique Alejandro Paul Flores).
+
+## Commits de integración en el repositorio global
+| SHA | Rol / Bloque | Contenido |
+|---|---|---|
+| `f0cda7056` | Rol A (Bloque 1) | `src/comun/{Transfer,IntList,CsvIO}.java` |
+| `9f2219e34` | Rol A (Bloque 1) | `src/a_ledger/{ChainedHashMap,ExactNeighborhoods}.java` |
+| `f42c83130` | Común | `tests/Check.java` |
+| `7c4a922b6` | Datos | `data/demo/{accounts,labels,tx}.csv` |
+
+## Interfaces compartidas (contrato H1)
+
+| Interfaz | Productor | Consumidor | Contrato |
+|---|---|---|---|
+| `Transfer` | A (lectura y validación) | B y C | id, tick, origen, destino, monto en céntimos (`long`) y fila |
+| `TransferBatch.BatchTarget` (`apply`, `undo`) | C (`FraudEngine`) | B (`replayBatch`) | `apply` devuelve APPLIED, RESEND, REJECTED o CONFLICT. `undo` solo acepta la última aplicada (LIFO) |
+| `TransferWindow.WindowList` | A | C | Orden temporal; `expireBefore(t, retirados)` deja en un `TransferLedger` los retirados, en orden |
+| `NeighborhoodSimilarity.NeighborSet` | B (AVL) y C (Map hash) | B | `contains` y `size`, más un contador de comparaciones |
+| `AlertRanking.Alert` | C | CLI y evaluación | Cuenta, puntaje en milésimas y motivos con evidencia |
