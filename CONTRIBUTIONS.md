@@ -20,6 +20,8 @@
 | `c371c7584` | Rol A (Bloque 2 parcial) | `src/a_ledger/TransferLedger.java` |
 | `ac7d069c0` | Rol C (S07) | `src/c_ranking/AlertRanking.java` (repo personal `8818be4`) |
 | `1d74f8947` | Rol C (S10) | `src/c_ranking/AccountStats.java` (repo personal `6ac4311`) |
+| `a084422e9` | Rol A (Bloque 2) | `src/a_ledger/TransferIds.java` |
+| `b8b3e6e23` | Rol A (Bloque 2) | `src/a_ledger/TransferWindow.java` |
 
 ## Interfaces compartidas (contrato H1)
 
