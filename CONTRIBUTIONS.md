@@ -16,6 +16,8 @@
 | `9f2219e34` | Rol A (Bloque 1) | `src/a_ledger/{ChainedHashMap,ExactNeighborhoods}.java` |
 | `f42c83130` | Común | `tests/Check.java` |
 | `7c4a922b6` | Datos | `data/demo/{accounts,labels,tx}.csv` |
+| `6c2bff86f` | Rol A (Bloque 2 parcial) | `src/a_ledger/AccountOrder.java` |
+| `c371c7584` | Rol A (Bloque 2 parcial) | `src/a_ledger/TransferLedger.java` |
 
 ## Interfaces compartidas (contrato H1)
 
