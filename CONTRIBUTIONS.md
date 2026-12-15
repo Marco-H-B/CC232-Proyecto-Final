@@ -22,6 +22,7 @@
 | `1d74f8947` | Rol C (S10) | `src/c_ranking/AccountStats.java` (repo personal `6ac4311`) |
 | `a084422e9` | Rol A (Bloque 2) | `src/a_ledger/TransferIds.java` |
 | `b8b3e6e23` | Rol A (Bloque 2) | `src/a_ledger/TransferWindow.java` |
+| `f69cbeecb` (personal) | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java`, `tests/TestsB.java`, `docs/{evidencia,research}/B.md` |
 
 ## Interfaces compartidas (contrato H1)
 
