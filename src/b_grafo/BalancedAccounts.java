@@ -1,3 +1,20 @@
+/*
+ * CC-232 G02 - Módulo B, semana 6 (S06, variante V): AVL de ids de cuenta.
+ * Usos:
+ *  - Indexar el mismo corte de auditoría que el BST de A (S04) para comparar búsquedas
+ *    (--index avl en el CLI vuelve a cargar el corte en un AVL).
+ *  - Set ordenado de contrapartes, comparado con el Set hash en S10 (--set avl).
+ *
+ * Origen: Semana06_AVL1 (add recursivo, rotateLeft/Right y rebalance LL/RR/LR/RL).
+ * Cambios: add devuelve si insertó (duplicados rechazados), contadores de comparaciones
+ * y rotaciones, loadAccountCut, contains, inorder y un verificador independiente
+ * que RECALCULA las alturas sin confiar en u.height.
+ *
+ * Invariante: orden BST global; para todo nodo u.height = 1 + max(alturas hijos)
+ * y |height(left) - height(right)| <= 1.
+ * Costos: contains/add O(log n) (altura <= 1.44 log2(n+2)); rotación O(1).
+ * Borrado AVL: fuera del requisito; el corte se reconstruye cuando cambia.
+ */
 public class BalancedAccounts implements NeighborhoodSimilarity.NeighborSet {
     static class Node {
         int x;
