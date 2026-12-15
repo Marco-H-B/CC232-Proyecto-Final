@@ -1,29 +1,117 @@
+/*
+ * CC-232 G02 - Módulo B: grafo de cuentas de la ventana.
+ *   - Semana 11 (S11, P): representaciones (lista y matriz) y BFS por niveles
+ *     en arcos dirigidos: traceReachability.
+ *   - Semana 12 (S12, variante V): DFS de tres colores recursivo e iterativo para
+ *     detectar un ciclo dirigido, y componentes débiles en la proyección no dirigida:
+ *     findCycleRecursive, findCycleIterative y scanIslands.
+ *
+ * Origen: Semana11_GrafoRepresentacion0 (interfaz Graph, AdjacencyList/Matrix),
+ * Semana11_GrafoBFS1 (BFS marcando al encolar), Semana12_GrafoDFS0 (WHITE/GRAY/BLACK)
+ * y Semana12_Componentes1 (DFS con pila).
+ * Cambios: listas IntList propias (sin java.util), cola y pila sobre arreglos,
+ * contador de pasos, reconstrucción del ciclo, órdenes de entrada/salida,
+ * DFS iterativo con pila de marcos que reproduce el orden del recursivo.
+ *
+ * Vértices: índices 0..V-1 de las cuentas (todas, también las que no tienen eventos).
+ * Arcos: u -> v si en la ventana hay al menos una transferencia u -> v (varias
+ * transferencias del mismo par se proyectan en un solo arco).
+ */
 public class AccountGraph {
     interface Graph {
         int nVertices();
+
         void addEdge(int source, int destination);
+
         void removeEdge(int source, int destination);
+
         boolean hasEdge(int source, int destination);
-        IntList outEdges(int vertex);                       //solo lectura: no modificar la lista devuelta
+
+        IntList outEdges(int vertex);   // solo lectura: no modificar la lista devuelta
+
         int outDegree(int vertex);
-        long steps();                                       //Entradas inspeccionadas
+
+        long steps();                   // entradas inspeccionadas (costo comparable)
     }
 
-    static Graph create(String kind, int vertices){
+    static Graph create(String kind, int vertices) {
         if (kind.equals("list")) return new AdjacencyListGraph(vertices);
         if (kind.equals("matrix")) return new AdjacencyMatrixGraph(vertices);
         throw new IllegalArgumentException("representación desconocida: " + kind);
     }
 
+    // ------------------------------------------------ listas de adyacencia
+    // Espacio O(V + E); outEdges O(1); hasEdge y addEdge O(grado) por evitar arcos repetidos.
     static class AdjacencyListGraph implements Graph {
         private final IntList[] adjacency;
         private long steps;
 
-        AdjacencyListGraph(int vertices){
-            if(vertices < 0) throw new IllegalArgumentException("numero de vertices negativo");
+        AdjacencyListGraph(int vertices) {
+            if (vertices < 0) throw new IllegalArgumentException("número de vértices negativo");
+            adjacency = new IntList[vertices];
+            for (int i = 0; i < vertices; i++) adjacency[i] = new IntList();
+        }
+
+        public int nVertices() {
+            return adjacency.length;
+        }
+
+        private void checkVertex(int v) {
+            if (v < 0 || v >= adjacency.length) throw new IndexOutOfBoundsException("vértice fuera de rango: " + v);
+        }
+
+        public void addEdge(int source, int destination) {
+            checkVertex(source);
+            checkVertex(destination);
+            steps += adjacency[source].size();
+            if (!adjacency[source].contains(destination)) adjacency[source].add(destination);
+        }
+
+        // Mutación no dirigida: agrega ambas orientaciones.
+        void addUndirectedEdge(int a, int b) {
+            addEdge(a, b);
+            addEdge(b, a);
+        }
+
+        public void removeEdge(int source, int destination) {
+            checkVertex(source);
+            checkVertex(destination);
+            steps += adjacency[source].size();
+            adjacency[source].removeValue(destination);
+        }
+
+        public boolean hasEdge(int source, int destination) {
+            checkVertex(source);
+            checkVertex(destination);
+            steps += adjacency[source].size();
+            return adjacency[source].contains(destination);
+        }
+
+        public IntList outEdges(int vertex) {
+            checkVertex(vertex);
+            return adjacency[vertex];
+        }
+
+        public int outDegree(int vertex) {
+            return outEdges(vertex).size();
+        }
+
+        public long steps() {
+            return steps;
+        }
+    }
+
+    // ------------------------------------------------ matriz de adyacencia
+    // Espacio O(V^2); addEdge/hasEdge O(1); outEdges O(V) porque recorre la fila.
+    static class AdjacencyMatrixGraph implements Graph {
+        private final boolean[][] matrix;
+        private long steps;
+
+        AdjacencyMatrixGraph(int vertices) {
+            if (vertices < 0) throw new IllegalArgumentException("número de vértices negativo");
             matrix = new boolean[vertices][vertices];
         }
-        
+
         public int nVertices() {
             return matrix.length;
         }
@@ -288,5 +376,4 @@ public class AccountGraph {
         r.sizes = sizes.toArray();
         return r;
     }
-
 }
