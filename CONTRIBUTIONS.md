@@ -23,6 +23,10 @@
 | `a084422e9` | Rol A (Bloque 2) | `src/a_ledger/TransferIds.java` |
 | `b8b3e6e23` | Rol A (Bloque 2) | `src/a_ledger/TransferWindow.java` |
 | `f69cbeecb` (personal) | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java`, `tests/TestsB.java`, `docs/{evidencia,research}/B.md` |
+| `85731880b` | Rol A (Bloque 3) | `src/a_ledger/Generator.java` |
+| `ec46d5544` | Rol A (Bloque 3) | `src/a_ledger/IbmImporter.java` |
+| `afe783877` | Rol A (Bloque 3) | `tests/TestsA.java` |
+| `ce81b5de7`, `487eeb0b0` | Rol A (Bloque 3) | `docs/{evidencia,research}/A.md` |
 
 ## Interfaces compartidas (contrato H1)
 
