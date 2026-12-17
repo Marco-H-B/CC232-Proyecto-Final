@@ -27,6 +27,7 @@
 | `ec46d5544` | Rol A (Bloque 3) | `src/a_ledger/IbmImporter.java` |
 | `afe783877` | Rol A (Bloque 3) | `tests/TestsA.java` |
 | `ce81b5de7`, `487eeb0b0` | Rol A (Bloque 3) | `docs/{evidencia,research}/A.md` |
+| `c08c14b33` | Rol C (S13) | `src/c_ranking/FraudEngine.java` (repo personal `655f5f8`) |
 
 ## Interfaces compartidas (contrato H1)
 
