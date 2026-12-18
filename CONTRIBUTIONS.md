@@ -28,6 +28,10 @@
 | `afe783877` | Rol A (Bloque 3) | `tests/TestsA.java` |
 | `ce81b5de7`, `487eeb0b0` | Rol A (Bloque 3) | `docs/{evidencia,research}/A.md` |
 | `c08c14b33` | Rol C (S13) | `src/c_ranking/FraudEngine.java` (repo personal `655f5f8`) |
+| `4b5ec5eab` | Rol C | `src/c_ranking/Evaluator.java` (repo personal `e02cf7b`) |
+| `7f2a21764` | Rol C | `src/c_ranking/{Main,Benchmark,Summarize}.java` (repo personal `39dc803`) |
+| `d377f5ae1` | Rol C | `tests/TestsC.java` y el ejecutor común `tests/Tests.java` (repo personal `96ffa25`) |
+| `31fadec9f` | Rol C | `docs/{research,evidencia}/C.md` (repo personal `a4b2245`) |
 
 ## Interfaces compartidas (contrato H1)
 
