@@ -2,11 +2,11 @@
 
 Proyecto final de CC-232 (Algoritmos y Estructuras de Datos en Java, 2026-2), Facultad de Ciencias — UNI, Grupo 2.
 
-| Integrante | Código | Rol |
-|---|---|---|
-| Marco Antonio Huamani Bonifacio | `20232741D` | **Rol A:** Ledger, deduplicación y ventana (`src/comun/`, `src/a_ledger/`) |
-| Steven Alexander Villanueva Navarro | `20244660D` | **Rol B:** Grafo, vecindarios y similitud (`src/b_grafo/`) |
-| Enrique Alejandro Paul Flores | `20222166G` | **Rol C:** Ranking, evaluación e integración (`src/c_ranking/`) |
+| Integrante | Código | Rol | Repo personal |
+|---|---|---|---|
+| Marco Antonio Huamani Bonifacio | `20232741D` | **Rol A:** Ledger, deduplicación y ventana (`src/comun/`, `src/a_ledger/`) | [cc232-g02-rol-a](https://github.com/Marco-H-B/cc232-g02-rol-a) |
+| Steven Alexander Villanueva Navarro | `20244660D` | **Rol B:** Grafo, vecindarios y similitud (`src/b_grafo/`) | Pendiente |
+| Enrique Alejandro Paul Flores | `20222166G` | **Rol C:** Ranking, evaluación e integración (`src/c_ranking/`) | Pendiente |
 
 Un analista revisa **k cuentas** por ventana. El programa lee transferencias, las valida, arma el grafo de cuentas y publica un **ranking explicable** de alertas. Se comparan dos reglas:
 
