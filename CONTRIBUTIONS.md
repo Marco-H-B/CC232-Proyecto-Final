@@ -22,15 +22,15 @@
 | `1d74f8947` | Rol C (S10) | `src/c_ranking/AccountStats.java` (repo personal `6ac4311`) |
 | `a084422e9` | Rol A (Bloque 2) | `src/a_ledger/TransferIds.java` |
 | `b8b3e6e23` | Rol A (Bloque 2) | `src/a_ledger/TransferWindow.java` |
-| `bee41b6da` | Rol B (Bloque 1) | `src/b_grafo/{AccountGraph,BalancedAccounts}.java` (repo personal `bee41b6`) |
-| `1f629f1d5` | Rol B (Bloque 1) | `src/b_grafo/BalancedAccounts.java` (repo personal `ac09690`) |
-| `c1ecf931a` | Rol B (Bloque 1) | `src/b_grafo/OddSketch.java` (repo personal `2933110`) |
-| `12e6d9dba` | Rol B (Bloque 1) | `src/b_grafo/NeighborhoodSimilarity.java` (repo personal `d0357f1`) |
-| `16a0e0c9a` | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java` (repo personal `f69cbee`) |
-| `879c940d7` | Rol B (Bloque 2) | `tests/TestsB.java` (repo personal `3b06acc`) |
-| `3e5bd0a62` | Rol B (Bloque 2) | `docs/evidencia/B.md` (repo personal `97573e8`) |
+| `bee41b66f` | Rol B (Bloque 1) | `src/b_grafo/{AccountGraph,BalancedAccounts}.java` (repo personal `bee41b6`) |
+| `1f629f1fa` | Rol B (Bloque 1) | `src/b_grafo/BalancedAccounts.java` (repo personal `ac09690`) |
+| `c1ecf93a0` | Rol B (Bloque 1) | `src/b_grafo/OddSketch.java` (repo personal `2933110`) |
+| `12e6d9dc5` | Rol B (Bloque 1) | `src/b_grafo/NeighborhoodSimilarity.java` (repo personal `d0357f1`) |
+| `16a0e0cf2` | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java` (repo personal `f69cbee`) |
+| `879c940a9` | Rol B (Bloque 2) | `tests/TestsB.java` (repo personal `3b06acc`) |
+| `3e5bd0a6f` | Rol B (Bloque 2) | `docs/evidencia/B.md` (repo personal `97573e8`) |
 | `3eb1bcc88` | Rol B (Bloque 2) | `docs/research/B.md` (repo personal `003d73e`) |
-| `6f027794a` | Rol B (Bloque 2) | `CONTRIBUTIONS.md` (repo personal `569ac5a`) |
+| `6f02779d9` | Rol B (Bloque 2) | `CONTRIBUTIONS.md` (repo personal `569ac5a`) |
 | `85731880b` | Rol A (Bloque 3) | `src/a_ledger/Generator.java` |
 | `ec46d5544` | Rol A (Bloque 3) | `src/a_ledger/IbmImporter.java` |
 | `afe783877` | Rol A (Bloque 3) | `tests/TestsA.java` |
