@@ -153,7 +153,7 @@ Una métrica con denominador cero vale `NA`. Los motivos de cada alerta incluyen
 | Alcance y ciclos | Lista de adyacencia: O(V+E) | Matriz: O(V²) (S11/S12) |
 | Top-k | Heap con heapify: O(n + k log n) en vez de ordenar todo (S07) | — |
 
-## Resultados (código `7248a4b`, semillas de evaluación 201–205)
+## Resultados (código `4195bed`, semillas de evaluación 201–205)
 
 | Pregunta | Resultado | Hipótesis |
 |---|---|---|
@@ -189,4 +189,4 @@ Análisis completo en el [informe técnico](docs/Informe_Tecnico.md).
 - [Manifiesto (conceptos que no están en clase)](manifesto.md)
 - [Fuentes de datos](data/SOURCES.md)
 - [Contribuciones](CONTRIBUTIONS.md)
-- [Declaraciones](DECLARACIONES.md)
+- Declaraciones, en el repositorio personal de cada integrante: [Rol A](https://github.com/Marco-H-B/cc232-g02-rol-a), [Rol B](https://github.com/TerroncitoDev08/CC232-G2-Rol-B), [Rol C](https://github.com/Heny-EP/cc232-g02-rol-c)

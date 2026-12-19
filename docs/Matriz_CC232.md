@@ -1,6 +1,6 @@
 # Matriz CC-232: las 13 semanas en G02
 
-**Código evaluado:** `7248a4b` (el que produjo `results/`). Para comprobarlo:
+**Código evaluado:** `4195bed` (el que produjo `results/`). Para comprobarlo:
 - cada fila: `bash test.sh --case SNN`, que sale con 0 si pasa y 1 si falla;
 - el registro completo: [results/logs/tests.log](../results/logs/tests.log) (198 aserciones, 0 fallidas).
 

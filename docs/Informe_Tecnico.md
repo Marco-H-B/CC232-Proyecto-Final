@@ -1,8 +1,8 @@
 # Informe técnico: G02, detección experimental de fraude financiero sintético
 
-CC-232 Algoritmos y Estructuras de Datos en Java, 2026-2. Roles A, B y C (versión de práctica; ver [DECLARACIONES.md](../DECLARACIONES.md)).
+CC-232 Algoritmos y Estructuras de Datos en Java, 2026-2. Roles A, B y C.
 
-- **Código que produjo los resultados:** `7248a4b`.
+- **Código que produjo los resultados:** `4195bed`.
 - **Datos:** [data/SOURCES.md](../data/SOURCES.md).
 - **Protocolo:** [experiments/protocol.md](../experiments/protocol.md).
 
