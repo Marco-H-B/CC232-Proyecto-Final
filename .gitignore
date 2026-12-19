@@ -1,6 +1,7 @@
 # Compilados de Java
 *.class
 *.log
+!results/logs/*.log
 *.ctxt
 
 # Empaquetado

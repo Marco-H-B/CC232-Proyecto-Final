@@ -1,0 +1,269 @@
+# 2026-12-19T04:14:12Z codigo=4195bed comando: bash test.sh
+
+== S01 TransferLedger.appendTransfer (arreglo dinámico)
+   defecto que detecta: registros perdidos o desordenados al crecer, tamaño > capacidad, crecimiento no geométrico
+   ok     vacío: tamaño 0 (esperado 0, obtenido 0)
+   ok     vacío: capacidad 1 (esperado 1, obtenido 1)
+   ok     vacío: get(0) lanza IndexOutOfBoundsException
+   ok     singleton: tamaño 1 y capacidad 1 (lleno, sin exceso)
+   ok     tras 4 altas la capacidad es 4 (1 -> 2 -> 4) (esperado 4, obtenido 4)
+   ok     la 5.ª alta duplica la capacidad a 8 (esperado 8, obtenido 8)
+   ok     el primer registro tras crecer queda en la posición 4
+   ok     solo un registro pertenece al patrón etiquetado (cuenta 9009) (esperado 1, obtenido 1)
+   ok     los 4 registros previos conservan id, tick, par y monto en orden
+   ok     copias al crecer 1->2->4->8 = 1 + 2 + 4 (esperado 7, obtenido 7)
+   ok     invariante 0 <= n <= capacidad y a[n..] = null
+   ok     en el motor el ledger también creció en la 5.ª alta (esperado 8, obtenido 8)
+   ok     la alerta de 9009 cita la transferencia 5: actividad=1;contrapartes=1;alcance2=2;componente=0(3);evidencia=5
+   ok     1000 altas copian 1023 < 2000 elementos (O(1) amortizado)
+
+== S02 TransferWindow.expireTransfer (SLList frente a DLList)
+   defecto que detecta: enlace head/tail/prev roto al retirar en medio o al vaciar; totales que no coinciden
+   ok     vacías: invariantes y removeLast devuelve null
+   ok     misma secuencia [1..5] y total 1500 tras las altas
+   ok     retira tx3 (tick 5) en medio de tx2 y tx4 con el mismo tick
+   ok     SLList conserva el orden temporal (esperado [1, 2, 4, 5], obtenido [1, 2, 4, 5])
+   ok     DLList coincide: orden, tamaño, total e invariantes
+   ok     total de la ventana = 1200 (esperado 1200, obtenido 1200)
+   ok     id ausente: no cambia nada
+   ok     retira tx2 (otro registro con tick 5) (esperado [1, 4, 5], obtenido [1, 4, 5])
+   ok     invariantes tras la segunda baja en medio
+   ok     removeLast (reversión) retira tx5 en ambas
+   ok     SLList necesitó recorrer para hallar el predecesor de tail (O(n))
+   ok     expirar todo vacía la ventana (2 retiradas en cada lista)
+   ok     vacías: head = tail = null y dummy enlazado consigo; total 0
+   ok     singleton: alta y reversión dejan ambas listas vacías y válidas
+
+== S03 TransferBatch.replayBatch (cola FIFO circular y reversión LIFO)
+   defecto que detecta: orden de llegada alterado, reversión que no es LIFO o que toca lotes confirmados, índice modular roto
+   ok     FIFO: salen 1 y 2 en orden de llegada
+   ok     llegada y drenaje alternados: j = 2, capacidad 4
+   ok     elemento lógico 2 en a[(j + 2) % 4] = a[0]: vuelta del índice (esperado 5, obtenido 5)
+   ok     resize circular: capacidad 8 y j = 0
+   ok     tras el resize el orden lógico es 3, 4, 5, 6, 7
+   ok     pila LIFO: 3, 2, 1
+   ok     el conflicto tardío hace fallar el lote
+   ok     reversión LIFO: del último aplicado al primero (esperado [7, 6, 5, 4, 3], obtenido [7, 6, 5, 4, 3])
+   ok     estados por fila: REVERTIDA, CONFLICTO y NO_PROCESADA
+   ok     el estado vuelve exactamente al del lote confirmado (incluida revision) (esperado rev=2 ventana=[0,100) ledger=2 ids=2 vent=1 2  total=300 pares=2 act=1 2 1 0  corte=[1, 2, 3], obtenido rev=2 ventana=[0,100) ledger=2 ids=2 vent=1 2  total=300 pares=2 act=1 2 1 0  corte=[1, 2, 3])
+   ok     vistas = recálculo tras revertir
+   ok     una fila rechazada (cuenta 99) y un reenvío no detienen el lote
+   ok     los eventos confirmados respetan FIFO (esperado [1, 2, 10], obtenido [1, 2, 10])
+   ok     deque: la ventana DLList expone el frente (expirar) y el final (revertir)
+
+== S04 AccountOrder.findAccount (BST del corte de auditoría)
+   defecto que detecta: orden global roto, parent inconsistente, duplicado que cambia n, búsqueda que confunde ausentes
+   ok     alta creciente 1..7: altura 7 (degenerado, h = n) (esperado 7, obtenido 7)
+   ok     alta barajada: altura 3 (esperado 3, obtenido 3)
+   ok     inorder = auditoría por id creciente (esperado [1, 2, 3, 4, 5, 6, 7], obtenido [1, 2, 3, 4, 5, 6, 7])
+   ok     mismo inorder con ambos órdenes de alta (esperado [1, 2, 3, 4, 5, 6, 7], obtenido [1, 2, 3, 4, 5, 6, 7])
+   ok     encuentra una cuenta presente
+   ok     cuenta ausente entre dos presentes (10 y 30): false
+   ok     árbol vacío: false
+   ok     id duplicado: se rechaza y n no cambia
+   ok     oráculo: orden global, parent y n
+   ok     oráculo detecta 50 en el subárbol izquierdo de 40 aunque 50 > 20
+   ok     oráculo detecta un enlace parent roto
+   ok     buscar 7 cuesta 7 comparaciones (degenerado) frente a 3 (barajado)
+
+== S05 AccountOrder.deactivateAccount (bajas en BST)
+   defecto que detecta: n que baja dos veces o ninguna, parent colgante tras splice, raíz perdida
+   ok     cuenta ausente: false y n no cambia
+   ok     baja de una hoja (10)
+   ok     baja de un nodo con un hijo (50 -> 55)
+   ok     splice: 55 sube y su parent es 60
+   ok     baja de la raíz con dos hijos: copia el sucesor 55 y n baja una sola vez
+   ok     inorder tras las tres formas de baja (esperado [20, 30, 55, 60, 70], obtenido [20, 30, 55, 60, 70])
+   ok     dar de baja todo deja el árbol vacío
+   ok     singleton: la raíz se retira
+   ok     la cuenta 1 está en el corte mientras tiene actividad
+   ok     al expirar su única transferencia, la cuenta 1 sale del corte (deactivateAccount)
+   ok     corte = cuentas con actividad > 0 (recálculo)
+
+== S06 BalancedAccounts.loadAccountCut (AVL)
+   defecto que detecta: rotación equivocada (LL/RR/LR/RL), altura almacenada desactualizada, duplicado que cambia la forma
+   ok     LL: 3 altas, el duplicado 20 se rechaza
+   ok     LL: raíz 20, altura 2, 1 rotación(es)
+   ok     LL: verificador independiente (alturas recalculadas, |fb| <= 1)
+   ok     RR: 3 altas, el duplicado 20 se rechaza
+   ok     RR: raíz 20, altura 2, 1 rotación(es)
+   ok     RR: verificador independiente (alturas recalculadas, |fb| <= 1)
+   ok     LR: 3 altas, el duplicado 20 se rechaza
+   ok     LR: raíz 20, altura 2, 2 rotación(es)
+   ok     LR: verificador independiente (alturas recalculadas, |fb| <= 1)
+   ok     RL: 3 altas, el duplicado 20 se rechaza
+   ok     RL: raíz 20, altura 2, 2 rotación(es)
+   ok     RL: verificador independiente (alturas recalculadas, |fb| <= 1)
+   ok     el verificador detecta una altura almacenada falsa
+   ok     mismo corte creciente de 1000 cuentas: BST altura 1000, AVL altura 10
+   ok     buscar 1000: 1000 comparaciones en BST frente a 10 en AVL
+   ok     BST y AVL dan la misma auditoría ordenada (esperado [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000], obtenido [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000])
+   ok     AVL vacío
+
+== S07 AlertRanking.extractTop (heap con desempate por id)
+   defecto que detecta: empates resueltos de forma no determinista, cuenta repetida, heap roto tras heapify
+   ok     heapify: 40 (mayor puntaje) y luego empate 5000 por id 10, 20 (esperado 40,10,20, obtenido 40,10,20)
+   ok     altas sucesivas: mismo resultado (esperado 40,10,20, obtenido 40,10,20)
+   ok     heapify deja la propiedad del heap
+   ok     multiconjunto: extraídas + pendientes = las 5 cuentas, sin repetir; el heap sigue válido
+   ok     k = 0: ninguna alerta (esperado 0, obtenido 0)
+   ok     k > n: devuelve las n (esperado 5, obtenido 5)
+   ok     sin candidatos: vacío (esperado 0, obtenido 0)
+   ok     singleton (esperado 7, obtenido 7)
+   ok     construir con heapify: 2026 comparaciones (O(n)) frente a 8194 con altas sucesivas (O(n log n) en este orden)
+
+== S08 TransferIds.registerId y ChainedHashMap (encadenamiento)
+   defecto que detecta: colisión que pierde un id, igualdad relajada en el bucket, remove que borra al vecino
+   ok     colisión forzada: ids 1 y 3 van al bucket 1
+   ok     ambos ids comparten bucket (esperado 2, obtenido 2)
+   ok     igual bucket no relaja la igualdad: cada id conserva su valor
+   ok     consulta de un ausente: false / null
+   ok     remove del id 1 en el bucket compartido
+   ok     el otro id del bucket sigue presente
+   ok     remove de un ausente devuelve null
+   ok     n = 1 (esperado 1, obtenido 1)
+   ok     invariante: ubicación hash(clave), unicidad y n
+   ok     id nuevo -> NEW y entra al ledger (esperado 0, obtenido 0)
+   ok     mismo id y mismo contenido -> RESEND (esperado 1, obtenido 1)
+   ok     mismo id con otro monto -> CONFLICT (esperado 2, obtenido 2)
+   ok     reenvío y conflicto no mutan ledger ni ids
+   ok     réplica de validación: remove del id
+
+== S09 ChainedHashMap.resize (growSeen: factor de carga y rehash)
+   defecto que detecta: crecer antes de tiempo, duplicado que cambia la capacidad, claves que quedan en su bucket viejo
+   ok     n = m = 4 (α = 1): no crece
+   ok     un duplicado actualiza el valor sin cambiar n ni la capacidad
+   ok     clave nueva con n+1 > m: capacidad 8 (2^d > n) y n = 5
+   ok     todas las claves están en hash(clave) con el d nuevo y son únicas
+   ok     4 de 4 claves cambiaron de bucket: copiar buckets sin rehash las perdería
+   ok     el rehash reinsertó cada clave una sola vez (Θ(n + m)) (esperado 4, obtenido 4)
+   ok     la tabla de ids creció al cruzar el umbral (1 rehash)
+   ok     dos ids existentes reemitidos -> 2 reenvíos (esperado 2, obtenido 2)
+   ok     los reenvíos no cambian la capacidad de la tabla (esperado 4, obtenido 4)
+   ok     agregados, ventana y revision sin cambios
+   ok     conteos y alertas sin cambios
+
+== S10 AccountStats.updateCounts (Map de frecuencias, Set hash frente a AVL)
+   defecto que detecta: frecuencias por contraparte en vez de por transferencia, inversa que duplica, ceros que quedan en el Map
+   ok     frecuencia 1->2 = 3 (put y actualización con get) (esperado 3, obtenido 3)
+   ok     la inversa 2->1 es otro par: 1 (esperado 1, obtenido 1)
+   ok     par ausente 3->1: containsKey false y get null
+   ok     N(1) = {2, 3}: contrapartes únicas (no 5) (esperado 2, obtenido 2)
+   ok     N(2) = {1} aunque haya envíos en ambos sentidos (esperado 1, obtenido 1)
+   ok     conteo no dirigido 1<->2 = 3 + 1 (esperado 4, obtenido 4)
+   ok     actividad(1) = 5 transferencias (esperado 5, obtenido 5)
+   ok     Set hash de N(1) = {2, 3}
+   ok     Set ordenado AVL de N(1) = [2, 3] (esperado [2, 3], obtenido [2, 3])
+   ok     pertenencia idéntica en hash y AVL para 1, 2, 3 y 4
+   ok     al llegar a 0 el par 1->2 sale del Map
+   ok     2 sigue en N(1) por la inversa 2->1 (ambos sentidos)
+   ok     sin transferencias, 2 sale de N(1)
+   ok     Map y Sets = recálculo tras las actualizaciones
+
+== S11 AccountGraph.traceReachability (BFS en lista y matriz)
+   defecto que detecta: vértice encolado dos veces, distancia mal calculada con dos caminos, arco usado en sentido inverso
+   ok     list: el arco repetido no duplica (grado de salida 2) (esperado 2, obtenido 2)
+   ok     list: hasEdge respeta la dirección
+   ok     list: fuente 0, niveles 1 y 2; 4 (solo inverso) y 5 (aislado) inalcanzables (esperado [0, 1, 1, 2, -1, -1], obtenido [0, 1, 1, 2, -1, -1])
+   ok     list: 3 se encola una sola vez (marcado al encolar) (esperado 4, obtenido 4)
+   ok     list: sin 1->3 sigue el camino 0->2->3 (esperado 2, obtenido 2)
+   ok     list: sin ambos arcos 3 es inalcanzable (esperado -1, obtenido -1)
+   ok     matrix: el arco repetido no duplica (grado de salida 2) (esperado 2, obtenido 2)
+   ok     matrix: hasEdge respeta la dirección
+   ok     matrix: fuente 0, niveles 1 y 2; 4 (solo inverso) y 5 (aislado) inalcanzables (esperado [0, 1, 1, 2, -1, -1], obtenido [0, 1, 1, 2, -1, -1])
+   ok     matrix: 3 se encola una sola vez (marcado al encolar) (esperado 4, obtenido 4)
+   ok     matrix: sin 1->3 sigue el camino 0->2->3 (esperado 2, obtenido 2)
+   ok     matrix: sin ambos arcos 3 es inalcanzable (esperado -1, obtenido -1)
+   ok     misma traza BFS en lista y matriz (mismo orden de vecinos) (esperado [0, 1, 2, 3], obtenido [0, 1, 2, 3])
+   ok     la matriz inspecciona más entradas (38) que la lista (6)
+   ok     una mutación no dirigida preserva ambas orientaciones
+   ok     fuente fuera de rango: excepción
+   ok     singleton: distancia 0 (esperado [0], obtenido [0])
+
+== S12 AccountGraph.findCycle* y scanIslands (DFS y componentes débiles)
+   defecto que detecta: ciclo no detectado o falso ciclo por un arco sin retorno, cuentas aisladas perdidas, órdenes rec/iter distintos
+   ok     ambos DFS detectan el triángulo
+   ok     ciclo reconstruido por padres: 0 -> 1 -> 2 -> 0 (esperado [0, 1, 2], obtenido [0, 1, 2])
+   ok     órdenes de entrada y salida idénticos en recursivo e iterativo: d=[0, 1, 2, 3, 8] f=[7, 6, 5, 4, 9]
+   ok     al terminar todos son BLACK y entrada < salida
+   ok     paréntesis: 3 abre y cierra dentro del intervalo de 0 (camino activo)
+   ok     componentes débiles {0,1,2,3} y {4}: la cuenta sin eventos se conserva
+   ok     sin el arco de retorno no hay ciclo (2->3 no lo crea)
+   ok     cadena profunda de 200000: iterativo sin ciclo, profundidad 200000
+   ok     la cadena es una sola componente débil (esperado 1, obtenido 1)
+   info   el DFS recursivo desborda la pila con 200000 niveles: por eso el motor usa el iterativo
+   ok     con el arco de vuelta el iterativo halla el ciclo de 200000
+
+== S13 FraudEngine.publishAlerts (integración y recálculo)
+   defecto que detecta: vista derivada desincronizada tras reenvío o expiración, evidencia vencida, operación inválida que muta
+   ok     alta: vistas y alertas = recálculo (esperado , obtenido )
+   ok     reenvío de tx2 (se cuenta una vez) y alta de tx8
+   ok     reenvío: vistas y alertas = recálculo (esperado , obtenido )
+   ok     expiración a [5, 100): salen tx1 a tx4 (esperado 4, obtenido 4)
+   ok     expiración: vistas y alertas = recálculo (esperado , obtenido )
+   ok     consulta: cada alerta cita cuentas y transferencias vigentes
+   ok     operación inválida: expirar hacia atrás se rechaza (esperado -1, obtenido -1)
+   ok     la fuente de verdad y los índices conservan la revisión anterior (esperado rev=9 ventana=[5,100) ledger=8 ids=8 vent=5 6 7 8  total=1110 pares=4 act=0 1 1 2 2 2  corte=[102, 103, 104, 105, 106], obtenido rev=9 ventana=[5,100) ledger=8 ids=8 vent=5 6 7 8  total=1110 pares=4 act=0 1 1 2 2 2  corte=[102, 103, 104, 105, 106])
+   ok     lote con conflicto (tx8 con otro monto) falla
+   ok     tras revertir el lote, estado y revisión idénticos (esperado rev=9 ventana=[5,100) ledger=8 ids=8 vent=5 6 7 8  total=1110 pares=4 act=0 1 1 2 2 2  corte=[102, 103, 104, 105, 106], obtenido rev=9 ventana=[5,100) ledger=8 ids=8 vent=5 6 7 8  total=1110 pares=4 act=0 1 1 2 2 2  corte=[102, 103, 104, 105, 106])
+   ok     las vistas siguen iguales al recálculo (esperado , obtenido )
+
+== CS166-A Materialización exacta de vecindarios (baseline del Odd Sketch)
+   defecto que detecta: reenvío o transferencia inversa que duplica contrapartes y altera J; J indefinido en vacíos
+   ok     N(1) = {2, 3}: el reenvío y la inversa 2->1 no duplican (esperado [2, 3], obtenido [2, 3])
+   ok     N(4) = {2, 3} (esperado [2, 3], obtenido [2, 3])
+   ok     J(N(1), N(4)) = 2/2 = 1
+   ok     J(∅, ∅) = 0 por definición
+   ok     N(1)={2,3} y N(2)={1,4}: J = 0
+   ok     memoria exacta = 32 bits x 8 contrapartes (esperado 256, obtenido 256)
+   ok     los Map incrementales coinciden con la materialización
+
+== CS166-B OddSketch: identidad, saturación y estimador
+   defecto que detecta: sketches distintos para conjuntos iguales, estimación aceptada fuera de régimen, estimador sesgado
+   ok     mismo conjunto en otro orden: z = 0 y Ĵ = 1
+   ok     conjuntos disjuntos: z = 26 de 64, fuera de régimen (2z/n > 0.8) -> respaldo exacto
+   ok     z = n/2: sketch saturado, el estimador no está definido (NaN)
+   ok     conjunto vacío: el MinHash no está definido (se rechaza)
+   ok     J = 0.818: media de Ĵ en 50 semillas = 0.806 (error < 0.1, siempre en régimen)
+   ok     J = 0 aceptado como alta similitud: 10/400 con (32, 64) frente a 0/400 con (128, 256)
+   info   traza k=4 de {7, 8}: i=0->bit 40 i=1->bit 61 i=2->bit 24 i=3->bit 11
+
+== CS166-C Comparación de rankings exacto y sketch (k predeclarado, sin fuga)
+   defecto que detecta: selección que usa etiquetas, k elegido mirando resultados, coincidencia mal calculada
+   ok     las alertas no cambian al invertir las etiquetas (el motor no las lee)
+   ok     VP con etiquetas + VP con etiquetas invertidas = alertas (esperado 4, obtenido 4)
+   ok     se publican exactamente k = 4 alertas (esperado 4, obtenido 4)
+   ok     misma semilla de sketch: mismo ranking (reproducible)
+   ok     comparar un ranking consigo mismo: coincidencia 1 y 0 cambios
+   ok     top-4 {1,2,3,4} frente a {1,3,5,6}: coincidencia 0.5 y 3 posiciones cambiadas
+   ok     sin alertas la precisión es NA (denominador cero) (esperado NA, obtenido NA)
+
+== BORDES Entradas vacías, singleton e inválidas por CLI
+   defecto que detecta: salida 0 con archivos inválidos, métricas con denominador cero no marcadas NA, filas inválidas que mutan
+Filas: aceptadas=0, reenvíos=0, rechazadas=0, conflictos=0, revertidas=0, no procesadas=0
+Alertas publicadas: 0 (regla sim, k=5)
+Métricas: k,alertas,positivos,verdaderos_positivos,falsos_positivos,precision,recall = 5,0,0,0,0,NA,NA
+Verificación contra recálculo: OK
+Salidas en out/test-tmp/vacio_out/ (alerts.csv, graph.csv, metrics.csv, rows.csv, audit.csv, summary.txt)
+   ok     catálogo y transferencias vacíos: salida 0 (esperado 0, obtenido 0)
+   ok     sin alertas ni positivos: precision y recall NA
+Filas: aceptadas=0, reenvíos=0, rechazadas=4, conflictos=0, revertidas=0, no procesadas=0
+Alertas publicadas: 0 (regla sim, k=5)
+Verificación contra recálculo: OK
+Salidas en out/test-tmp/single_out/ (alerts.csv, graph.csv, metrics.csv, rows.csv, audit.csv, summary.txt)
+   ok     una cuenta y solo filas inválidas: salida 0 (esperado 0, obtenido 0)
+   ok     cada fila inválida queda registrada con su motivo
+   ok     las filas rechazadas no mutan: no hay alertas
+ERROR de entrada: cuenta duplicada en el catálogo: 1
+   ok     cuenta duplicada en accounts.csv: salida 2 (esperado 2, obtenido 2)
+ERROR de entrada: out/test-tmp/head/accounts.csv: la cabecera debe ser 'cuenta'
+   ok     cabecera inválida: salida 2 (esperado 2, obtenido 2)
+ERROR de lectura o escritura: out/test-tmp/no-existe/accounts.csv (No such file or directory)
+   ok     archivo ilegible: salida 2 (esperado 2, obtenido 2)
+ERROR de entrada: labels.csv fila 1: cuenta desconocida 3
+   ok     etiqueta de una cuenta desconocida: salida 2 (esperado 2, obtenido 2)
+ERROR de entrada: valor inválido para --rule: xyz
+   ok     regla desconocida: salida 2 (esperado 2, obtenido 2)
+
+Resultado: 198 aserciones correctas, 0 fallidas.
+codigo de salida: 0
