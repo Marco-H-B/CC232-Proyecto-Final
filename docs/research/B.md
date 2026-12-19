@@ -3,7 +3,7 @@
 - **Código:**
   - `src/b_grafo/OddSketch.java`;
   - la consulta con respaldo en `src/b_grafo/NeighborhoodSimilarity.java` (`bestMatches`);
-  - commit `e13c8e9`; código evaluado `7248a4b`.
+  - commits `c1ecf93` (OddSketch) y `12e6d9d` (NeighborhoodSimilarity); código evaluado `4195bed`.
 - **Prueba:** `bash test.sh --case CS166B`.
 - **Resultados:** [cs166_calibracion.md](../../results/summary/cs166_calibracion.md) y [cs166.md](../../results/summary/cs166.md).
 

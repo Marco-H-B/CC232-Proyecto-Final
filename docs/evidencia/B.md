@@ -1,6 +1,6 @@
 # Evidencia del rol B: grafo, vecindarios y similitud
 
-- **Código evaluado:** `7248a4b`. El aporte propio está en `src/b_grafo/` (commit `e13c8e9`).
+- **Código evaluado:** `4195bed`. El aporte propio está en `src/b_grafo/` (commits `bee41b6`, `c1ecf93`, `12e6d9d`, `1f629f1`, `ac09690` y `16a0e0c`).
 - **Semanas propias:** 3, 6, 11 y 12, más el aporte CS166-B y la consulta de similitud (`NeighborhoodSimilarity`).
 - **Pruebas propias:** `bash test.sh --case S03|S06|S11|S12|CS166B`.
 - **Registro:** [results/logs/tests.log](../../results/logs/tests.log).
