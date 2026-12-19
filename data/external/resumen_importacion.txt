@@ -1,0 +1,15 @@
+archivo_origen=HI-Small_Trans.csv
+filas_de_datos_leidas=5078345
+filas_mal_formadas_en_los_minutos=0
+calibracion.minuto=[2022/09/02 12:00, +1 min)
+calibracion.filas_del_minuto=482
+calibracion.descartadas_por_moneda=296
+calibracion.importe_no_representable=0
+calibracion.excluidas_por_cuenta_de_calibracion=0
+calibracion.filas_retenidas=186
+evaluacion.minuto=[2022/09/09 12:00, +1 min)
+evaluacion.filas_del_minuto=436
+evaluacion.descartadas_por_moneda=257
+evaluacion.importe_no_representable=0
+evaluacion.excluidas_por_cuenta_de_calibracion=24
+evaluacion.filas_retenidas=155
