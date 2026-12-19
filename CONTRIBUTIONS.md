@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|---|
 | **A**: ledger, deduplicación y ventana | Marco Antonio Huamani Bonifacio | `20232741D` | 1, 2, 4, 8, 9 + CS166-A | `src/a_ledger/` (+ `src/comun/`) | `S01, S02, S04, S08, S09, CS166A` | [cc232-g02-rol-a](https://github.com/Marco-H-B/cc232-g02-rol-a) |
 | **B**: grafo, vecindarios y similitud | Steven Alexander Villanueva Navarro | `20244660D` | 3, 6, 11, 12 + CS166-B | `src/b_grafo/` | `S03, S06, S11, S12, CS166B` | Pendiente |
-| **C**: ranking, evaluación e integración | Enrique Alejandro Paul Flores | `20222166G` | 5, 7, 10, 13 + CS166-C | `src/c_ranking/` | `S05, S07, S10, S13, CS166C, BORDES` | Pendiente |
+| **C**: ranking, evaluación e integración | Enrique Alejandro Paul Flores | `20222166G` | 5, 7, 10, 13 + CS166-C | `src/c_ranking/` | `S05, S07, S10, S13, CS166C, BORDES` | [cc232-g02-rol-c](https://github.com/Heny-EP/cc232-g02-rol-c) |
 
 ## Atribución cruzada (contrato H1)
 - `src/a_ledger/AccountOrder.java` incluye `deactivateAccount` y `splice` (semana **S05**), cuyo diseño y lógica corresponden al **Rol C** (Enrique Alejandro Paul Flores).
