@@ -1,0 +1,36 @@
+fila,id,estado,motivo
+1,1,ACEPTADA,-
+2,2,ACEPTADA,-
+3,3,ACEPTADA,-
+4,4,ACEPTADA,-
+5,5,ACEPTADA,-
+6,6,ACEPTADA,-
+7,7,ACEPTADA,-
+8,8,ACEPTADA,-
+9,9,ACEPTADA,-
+10,10,ACEPTADA,-
+11,11,ACEPTADA,-
+12,12,ACEPTADA,-
+13,13,ACEPTADA,-
+14,14,ACEPTADA,-
+15,15,ACEPTADA,-
+16,16,ACEPTADA,-
+17,17,ACEPTADA,-
+18,18,ACEPTADA,-
+19,19,ACEPTADA,-
+20,20,ACEPTADA,-
+21,21,ACEPTADA,-
+22,22,RECHAZADA,monto negativo
+23,23,RECHAZADA,cuenta de destino desconocida
+24,24,RECHAZADA,autotransferencia
+25,,RECHAZADA,formato inválido
+26,5,REENVIO,reenvío de un id ya aceptado (se cuenta una vez)
+27,25,ACEPTADA,-
+28,26,ACEPTADA,-
+29,27,ACEPTADA,-
+30,28,ACEPTADA,-
+31,33,ACEPTADA,-
+32,29,REVERTIDA,lote revertido por conflicto del id 5
+33,30,REVERTIDA,lote revertido por conflicto del id 5
+34,5,CONFLICTO,el id 5 ya existe con otro contenido
+35,31,NO_PROCESADA,lote fallido por conflicto del id 5

@@ -1,0 +1,13 @@
+entrada=data/demo
+ventana=[0,2147483647) lote=10 lotes=4 lotes_fallidos=1
+regla=sim k=5 theta=2 ventana_lista=dll grafo=list set=hash dfs=iter indice=bst
+filas: aceptadas=26 reenvios=1 rechazadas=4 conflictos=1 revertidas=2 no_procesadas=1
+ledger=26 capacidad=32 copias_por_crecer=31
+ids: n=26 buckets=32 factor_carga=0.813 bucket_mas_largo=2 rehash=4
+ventana: transferencias=26 total_centimos=7621800
+cuentas=12 arcos=21 componentes_debiles=3 ciclo_dirigido=si ejemplo=101->104->101
+elegibles=11 alertas=5 comparaciones_heap=35
+similitud: pares_candidatos=25 comparaciones_set=62 estimados_sketch=0 respaldo_exacto=0
+auditoria: cuentas_activas=11 altura_indice=10
+verificacion_contra_recalculo=OK
+metricas: k,alertas,positivos,verdaderos_positivos,falsos_positivos,precision,recall = 5,5,5,3,2,0.6000,0.6000
