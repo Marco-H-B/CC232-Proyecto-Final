@@ -3,7 +3,7 @@
 | Rol | Integrante | Código | Semanas que coordina | Código | Pruebas (`bash test.sh --case …`) | Repo personal |
 |---|---|---|---|---|---|---|
 | **A**: ledger, deduplicación y ventana | Marco Antonio Huamani Bonifacio | `20232741D` | 1, 2, 4, 8, 9 + CS166-A | `src/a_ledger/` (+ `src/comun/`) | `S01, S02, S04, S08, S09, CS166A` | [cc232-g02-rol-a](https://github.com/Marco-H-B/cc232-g02-rol-a) |
-| **B**: grafo, vecindarios y similitud | Steven Alexander Villanueva Navarro | `20244660D` | 3, 6, 11, 12 + CS166-B | `src/b_grafo/` | `S03, S06, S11, S12, CS166B` | Pendiente |
+| **B**: grafo, vecindarios y similitud | Steven Alexander Villanueva Navarro | `20244660D` | 3, 6, 11, 12 + CS166-B | `src/b_grafo/` | `S03, S06, S11, S12, CS166B` | [CC232-G2-Rol-B](https://github.com/TerroncitoDev08/CC232-G2-Rol-B) |
 | **C**: ranking, evaluación e integración | Enrique Alejandro Paul Flores | `20222166G` | 5, 7, 10, 13 + CS166-C | `src/c_ranking/` | `S05, S07, S10, S13, CS166C, BORDES` | [cc232-g02-rol-c](https://github.com/Heny-EP/cc232-g02-rol-c) |
 
 ## Atribución cruzada (contrato H1)
@@ -22,7 +22,15 @@
 | `1d74f8947` | Rol C (S10) | `src/c_ranking/AccountStats.java` (repo personal `6ac4311`) |
 | `a084422e9` | Rol A (Bloque 2) | `src/a_ledger/TransferIds.java` |
 | `b8b3e6e23` | Rol A (Bloque 2) | `src/a_ledger/TransferWindow.java` |
-| `f69cbeecb` (personal) | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java`, `tests/TestsB.java`, `docs/{evidencia,research}/B.md` |
+| `bee41b6da` | Rol B (Bloque 1) | `src/b_grafo/{AccountGraph,BalancedAccounts}.java` (repo personal `bee41b6`) |
+| `1f629f1d5` | Rol B (Bloque 1) | `src/b_grafo/BalancedAccounts.java` (repo personal `ac09690`) |
+| `c1ecf931a` | Rol B (Bloque 1) | `src/b_grafo/OddSketch.java` (repo personal `2933110`) |
+| `12e6d9dba` | Rol B (Bloque 1) | `src/b_grafo/NeighborhoodSimilarity.java` (repo personal `d0357f1`) |
+| `16a0e0c9a` | Rol B (Bloque 2) | `src/b_grafo/TransferBatch.java` (repo personal `f69cbee`) |
+| `879c940d7` | Rol B (Bloque 2) | `tests/TestsB.java` (repo personal `3b06acc`) |
+| `3e5bd0a62` | Rol B (Bloque 2) | `docs/evidencia/B.md` (repo personal `97573e8`) |
+| `3eb1bcc88` | Rol B (Bloque 2) | `docs/research/B.md` (repo personal `003d73e`) |
+| `6f027794a` | Rol B (Bloque 2) | `CONTRIBUTIONS.md` (repo personal `569ac5a`) |
 | `85731880b` | Rol A (Bloque 3) | `src/a_ledger/Generator.java` |
 | `ec46d5544` | Rol A (Bloque 3) | `src/a_ledger/IbmImporter.java` |
 | `afe783877` | Rol A (Bloque 3) | `tests/TestsA.java` |
