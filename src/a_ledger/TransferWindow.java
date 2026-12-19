@@ -38,8 +38,10 @@ public class TransferWindow {
     }
 
     static WindowList create(String kind) {
-        if (kind.equals("dll")) return new DLWindow();
-        if (kind.equals("sll")) return new SLWindow();
+        if (kind.equals("dll"))
+            return new DLWindow();
+        if (kind.equals("sll"))
+            return new SLWindow();
         throw new IllegalArgumentException("tipo de ventana desconocido: " + kind);
     }
 
@@ -58,7 +60,7 @@ public class TransferWindow {
         private Node tail;
         private int n;
         private long total;
-        private long steps;   // nodos visitados al localizar
+        private long steps; // nodos visitados al localizar
 
         public void append(Transfer t) {
             Node u = new Node(t);
@@ -72,7 +74,8 @@ public class TransferWindow {
             total += t.amountCents;
         }
 
-        // Quita el nodo siguiente a prev (prev == null: quita head). O(1) dado el predecesor.
+        // Quita el nodo siguiente a prev (prev == null: quita head). O(1) dado el
+        // predecesor.
         private Transfer unlinkAfter(Node prev) {
             Node u = (prev == null) ? head : prev.next;
             if (prev == null) {
@@ -81,7 +84,7 @@ public class TransferWindow {
                 prev.next = u.next;
             }
             if (u == tail) {
-                tail = prev;   // si era el único, prev es null y la lista queda vacía
+                tail = prev; // si era el único, prev es null y la lista queda vacía
             }
             n--;
             total -= u.x.amountCents;
@@ -90,14 +93,17 @@ public class TransferWindow {
 
         // Sin enlace prev hay que localizar el predecesor de tail: O(n).
         public Transfer removeLast() {
-            if (n == 0) return null;
+            if (n == 0)
+                return null;
             Node prev = null;
             Node u = head;
+
             while (u != tail) {
                 steps++;
                 prev = u;
                 u = u.next;
             }
+
             return unlinkAfter(prev);
         }
 
@@ -150,13 +156,16 @@ public class TransferWindow {
         public Transfer[] toArray() {
             Transfer[] out = new Transfer[n];
             int i = 0;
-            for (Node u = head; u != null; u = u.next) out[i++] = u.x;
+            for (Node u = head; u != null; u = u.next)
+                out[i++] = u.x;
             return out;
         }
 
         public boolean invariantHolds() {
-            if (n == 0) return head == null && tail == null && total == 0;
-            if (head == null || tail == null || tail.next != null) return false;
+            if (n == 0)
+                return head == null && tail == null && total == 0;
+            if (head == null || tail == null || tail.next != null)
+                return false;
             int count = 0;
             long sum = 0;
             Node last = null;
@@ -164,7 +173,8 @@ public class TransferWindow {
                 count++;
                 sum += u.x.amountCents;
                 last = u;
-                if (count > n) return false;   // evita ciclos accidentales
+                if (count > n)
+                    return false; // evita ciclos accidentales
             }
             return count == n && sum == total && last == tail;
         }
@@ -217,7 +227,8 @@ public class TransferWindow {
         }
 
         public Transfer removeLast() {
-            if (n == 0) return null;
+            if (n == 0)
+                return null;
             return unlink(dummy.prev);
         }
 
@@ -261,7 +272,8 @@ public class TransferWindow {
         public Transfer[] toArray() {
             Transfer[] out = new Transfer[n];
             int i = 0;
-            for (Node u = dummy.next; u != dummy; u = u.next) out[i++] = u.x;
+            for (Node u = dummy.next; u != dummy; u = u.next)
+                out[i++] = u.x;
             return out;
         }
 
@@ -270,18 +282,21 @@ public class TransferWindow {
             long sum = 0;
             Node u = dummy;
             do {
-                if (u.next.prev != u || u.prev.next != u) return false;   // reciprocidad
+                if (u.next.prev != u || u.prev.next != u)
+                    return false; // reciprocidad
                 u = u.next;
                 if (u != dummy) {
                     forward++;
                     sum += u.x.amountCents;
                 }
-                if (forward > n) return false;
+                if (forward > n)
+                    return false;
             } while (u != dummy);
             int backward = 0;
             for (Node w = dummy.prev; w != dummy; w = w.prev) {
                 backward++;
-                if (backward > n) return false;
+                if (backward > n)
+                    return false;
             }
             return forward == n && backward == n && sum == total;
         }
