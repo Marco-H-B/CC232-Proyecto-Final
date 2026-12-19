@@ -1,6 +1,6 @@
 # Evidencia del rol A: ledger, deduplicación y ventana
 
-- **Código evaluado:** `7248a4b`. El aporte propio está en `src/a_ledger/` y `src/comun/` (commit `3d7bbcf`).
+- **Código evaluado:** `4195bed`. El aporte propio está en `src/a_ledger/` y `src/comun/` (commits `f0cda70`, `9f2219e`, `6c2bff8`, `c371c75`, `a084422`, `b8b3e6e`, `8573188` y `ec46d55`).
 - **Semanas propias:** 1, 2, 4, 8 y 9, más el aporte CS166-A.
 - **Pruebas propias:** `bash test.sh --case S01|S02|S04|S08|S09|CS166A`.
 - **Registro:** [results/logs/tests.log](../../results/logs/tests.log).

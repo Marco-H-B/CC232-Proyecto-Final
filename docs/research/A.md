@@ -1,6 +1,6 @@
 # Ficha de investigación CS166: rol A (materialización exacta de vecindarios)
 
-- **Código:** `src/a_ledger/ExactNeighborhoods.java` (commit `3d7bbcf`; código evaluado `7248a4b`).
+- **Código:** `src/a_ledger/ExactNeighborhoods.java` (commit `9f2219e`; código evaluado `4195bed`).
 - **Prueba:** `bash test.sh --case CS166A`.
 - **Resultado:** [results/summary/cs166.md](../../results/summary/cs166.md), columna "Memoria exacto".
 
